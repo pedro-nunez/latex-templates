@@ -210,8 +210,11 @@ if [[ "${use_github}" -eq 1 ]]; then
     command -v gh >/dev/null 2>&1 || die "GitHub CLI 'gh' not found"
     gh auth status >/dev/null 2>&1 || die "run 'gh auth login' first"
     github_owner=$(gh api user --jq '.login')
-    if gh repo view "${github_owner}/${project_name}" >/dev/null 2>&1; then
-        die "GitHub repository already exists: ${github_owner}/${project_name}"
+    requested="${github_owner}/${project_name}"
+    if existing=$(gh repo view "${requested}" \
+        --json nameWithOwner --jq '.nameWithOwner' 2>/dev/null) &&
+        [[ "${existing,,}" == "${requested,,}" ]]; then
+        die "GitHub repository already exists: ${requested}"
     fi
 fi
 
